@@ -30,44 +30,34 @@ app.get('/api/projects', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
 });
-// 3. Create a new project (POST)
+// UPDATE POST ROUTE
 app.post('/api/projects', async (req, res) => {
   try {
-    // We grab the data sent from the frontend (or curl)
-    const { title, description, tech_stack, github_url, live_url } = req.body;
-
-    // We use '?' placeholders to prevent SQL Injection attacks!
+    const { title, description, tech_stack, github_url, live_url, image_url } = req.body;
     const [result]: any = await pool.query(
-      `INSERT INTO projects (title, description, tech_stack, github_url, live_url) 
-       VALUES (?, ?, ?, ?, ?)`,
-      [title, description, tech_stack, github_url, live_url]
+      `INSERT INTO projects (title, description, tech_stack, github_url, live_url, image_url) 
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [title, description, tech_stack, github_url, live_url, image_url]
     );
-
-    res.status(201).json({ 
-      message: "Project created successfully! 🎉", 
-      projectId: result.insertId 
-    });
+    res.status(201).json({ message: "Project created successfully! 🎉", projectId: result.insertId });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: "Failed to create project" });
   }
 });
-// 4. Update an existing project (PUT)
+
+// UPDATE PUT ROUTE
 app.put('/api/projects/:id', async (req, res) => {
   try {
-    const { id } = req.params; // Get the ID from the URL
-    const { title, description, tech_stack, github_url, live_url } = req.body;
-
+    const { id } = req.params;
+    const { title, description, tech_stack, github_url, live_url, image_url } = req.body;
     await pool.query(
       `UPDATE projects 
-       SET title = ?, description = ?, tech_stack = ?, github_url = ?, live_url = ? 
+       SET title = ?, description = ?, tech_stack = ?, github_url = ?, live_url = ?, image_url = ? 
        WHERE id = ?`,
-      [title, description, tech_stack, github_url, live_url, id]
+      [title, description, tech_stack, github_url, live_url, image_url, id]
     );
-
     res.json({ message: `Project ${id} updated successfully! ✏️` });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: "Failed to update project" });
   }
 });
