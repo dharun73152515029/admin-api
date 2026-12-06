@@ -25,7 +25,42 @@ app.get('/api/projects', async (req, res) => {
     res.status(500).json({ error: "Database connection failed" });
   }
 });
+// --- BLOG POSTS ROUTES ---
 
+// Get all posts
+app.get('/api/posts', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM posts ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch posts" });
+  }
+});
+
+// Create a new post
+app.post('/api/posts', async (req, res) => {
+  try {
+    const { title, content } = req.body;
+    const [result]: any = await pool.query(
+      'INSERT INTO posts (title, content) VALUES (?, ?)',
+      [title, content]
+    );
+    res.status(201).json({ message: "Post created!", postId: result.insertId });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to create post" });
+  }
+});
+
+// Delete a post
+app.delete('/api/posts/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM posts WHERE id = ?', [id]);
+    res.json({ message: `Post ${id} deleted!` });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to delete post" });
+  }
+});
 // Start the server
 app.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
